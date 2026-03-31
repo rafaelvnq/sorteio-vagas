@@ -1,8 +1,15 @@
 import { type NextRequest } from 'next/server'
-import { updateSession } from '@/lib/supabase/middleware'
+import { updateSession as updateSupabaseSession } from '@/lib/supabase/middleware'
+import { updateSessionMiddleware as updateCustomSession } from '@/lib/auth/session'
 
 export async function middleware(request: NextRequest) {
-  return await updateSession(request)
+  // 1. Maintain Supabase cookies
+  const supabaseRes = await updateSupabaseSession(request)
+  
+  // 2. Maintain custom JWT session
+  const customRes = await updateCustomSession(request)
+  
+  return customRes || supabaseRes
 }
 
 export const config = {
